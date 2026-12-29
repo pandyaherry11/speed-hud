@@ -713,7 +713,8 @@
     if (env.iOS && env.browser === "Safari") {
       intro = "Aap Safari me hain — bas <b>3 steps</b>:";
       steps = [
-        "Neeche beech me <b>Share</b> (⬆️) button dabayein.",
+        "<b>Safari</b> ke neeche beech me <b>Share</b> (⬆️) button dabayein." +
+          tipHtml("Page ke andar upar-right wala Share icon mat dabayein — woh sirf speed share karta hai."),
         "Menu ko <b>neeche scroll</b> karein → <b>Add to Home Screen</b> par tap karein." +
           tipHtml("Option na mile to <b>Edit Actions</b> → <b>Add to Home Screen</b> ke aage ➕ lagayein."),
         "Upar right me <b>Add</b> dabayein."

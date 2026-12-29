@@ -2,12 +2,12 @@
    Cache-first: repeat opens par app ka code network se download nahi hota
    (zero data for the shell). Cloudflare speed-test requests cross-origin hain,
    isliye woh kabhi intercept nahi hote — hamesha seedha network par jate hain. */
-var CACHE = "speed-hud-v5";
+var CACHE = "speed-hud-v6";
 var SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=4",
-  "./app.js?v=4",
+  "./app.js?v=5",
   "./manifest.webmanifest"
 ];
 
