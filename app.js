@@ -2170,6 +2170,10 @@
     window.addEventListener("online", function () {
       handleOnline();
       toast("Internet wapas aa gaya ✓");
+      // Offline khula tha (auto-live skipped) to ab shuru karein — manual pause ko override na karein
+      if (settings.autoLive && !live.started && !live.running && !test.running && document.visibilityState !== "hidden") {
+        live.start();
+      }
     });
     window.addEventListener("offline", function () {
       handleOffline();
