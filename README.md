@@ -6,10 +6,10 @@ iOS-friendly PWA version of the **Speed HUD** macOS app: a dark network HUD that
 
 ## Features
 
-- **Live tab** — live download speed on a gauge (auto-scaling, green = download, yellow = upload, cyan = ping), upload tile, ping / jitter / peak, 60 s traffic graph, Session / Today / Month data strip, Pause / Resume button.
+- **Live tab** — live download speed on a gauge (auto-scaling, green = download, yellow = upload, cyan = ping), upload tile, ping / jitter / peak, 60 s traffic graph, Session / Today / Month data strip, Start / Pause button. **Live never starts by itself** — opening the app makes **zero** external requests (no speed probes, no meta lookup) until you tap **Start Live**. Going to the background pauses Live immediately and it does **not** auto-resume; you tap **Resume Live**.
 - **Test tab** — one-tap speed test (latency ×5, download ~4 s, upload ~2.5 s) with live progress, result card (Download, Upload, Ping, Jitter + verdict) and the last 12 tests saved on-device.
 - **Data tab** — Today, This Month, This Session, last-14-days bar chart + day rows, month history, reset.
-- **Settings** — MB/s ↔ Mbps units, keep screen awake while measuring (Wake Lock), auto-start Live on open, iOS install steps.
+- **Settings** — MB/s ↔ Mbps units, keep screen awake while measuring (Wake Lock), optional "auto-start Live on open" (off by default), iOS install steps.
 - **PWA** — installable manifest, service worker app-shell cache (opens offline; measurements obviously need internet), iOS safe-area aware, standalone display, apple-touch-icon.
 
 ## Install on iPhone / iPad
@@ -32,7 +32,7 @@ Live mode alternates an adaptive download probe (~950 ms) and an upload probe (~
 ## Honest limitations
 
 - **Data usage counts only Speed HUD's own test traffic.** iOS does not expose device-wide network counters to web apps, so Today / Month / Session are not your phone's total data usage (the macOS app can read system counters; this PWA cannot).
-- **Live mode uses real data continuously** — roughly throughput × probing time (faster connection = more MB per probe). The Session / Today / Month strip is always on screen for that reason. You can pause Live or turn off auto-start in Settings.
+- **Live mode uses real data while it runs** — roughly throughput × probing time (about 0.8 s download + 0.5 s upload per cycle, then a ~1.4 s breather; faster connection = more MB per probe, e.g. 100+ MB/min on fast Wi-Fi). That is why Live is opt-in (tap **Start Live**), pausing stops all probes immediately (paused/backgrounded = zero probes), and the Session / Today / Month strip is always on screen. ISP/edge info (`/meta`, ~1 KB) is also fetched only when you start Live or a Test.
 - **A full Test uses about 10–45 MB** depending on connection speed.
 - Speed numbers depend on Wi-Fi/cellular conditions and the Cloudflare edge you hit; run the test 2–3 times for a stable picture.
 - Everything (settings, usage history, test results) is stored only in this browser's `localStorage` — no account, no analytics, no tracking.

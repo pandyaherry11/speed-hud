@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -50,7 +50,7 @@
 
   <div class="conn-line" id="connLine">
     <span class="conn-dot" id="connDot"></span>
-    <span class="conn-text" id="connText">Cloudflare edge se connect ho raha hai…</span>
+    <span class="conn-text" id="connText">Ready · koi data use nahi ho raha</span>
   </div>
 
   <main class="main">
@@ -101,14 +101,14 @@
         <div class="usage-cell"><span class="usage-label">Today</span><b id="usageToday">0 KB</b></div>
         <div class="usage-cell"><span class="usage-label">Month</span><b id="usageMonth">0 KB</b></div>
       </div>
-      <p class="micro-note">Data = Speed HUD ke apne speed tests ka.
+      <p class="micro-note">App khud koi data use nahi karta — Start Live dabane par hi measure hota hai.
         <button class="link-btn" type="button" data-open-info="usage">Kaise?</button>
       </p>
 
-      <button class="btn btn-primary" id="liveToggle" type="button">
+      <button class="btn btn-primary" id="liveToggle" type="button" data-live="false">
         <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3"/></svg>
         <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a1 1 0 0 0 1.53.85l10.6-6.7a1 1 0 0 0 0-1.7L9.53 4.45A1 1 0 0 0 8 5.3z"/></svg>
-        <span id="liveToggleText">Pause Live</span>
+        <span id="liveToggleText">Start Live</span>
       </button>
     </section>
 
@@ -260,9 +260,9 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">Khulte hi Live shuru</div>
-          <div class="setting-desc">App open hote hi speed measure karna shuru kare</div>
+          <div class="setting-desc">App open hote hi Live auto-start ho jaye — mobile data use karta hai</div>
         </div>
-        <label class="switch"><input type="checkbox" id="setAutoLive" checked><span></span></label>
+        <label class="switch"><input type="checkbox" id="setAutoLive"><span></span></label>
       </div>
 
       <div class="setting-block" id="installBlock">
@@ -276,7 +276,7 @@
 
       <div class="setting-block">
         <div class="setting-label">Kaise measure hota hai?</div>
-        <p class="setting-desc">Speed HUD Cloudflare ke public speed endpoints se chhote probes bhejta/kheenchta hai (live mode me har ~3 second). Jo bytes transfer hote hain wahi “data usage” me count hote hain. Koi account nahi, koi tracking nahi — settings aur history sirf aapke phone me save hoti hai.</p>
+        <p class="setting-desc">Speed HUD Cloudflare ke public speed endpoints se chhote probes bhejta/kheenchta hai (live mode me har ~3–4 second). Jo bytes transfer hote hain wahi “data usage” me count hote hain. Live khud se start nahi hota — aap Start Live dabate hain tabhi data use hota hai. Koi account nahi, koi tracking nahi — settings aur history sirf aapke phone me save hoti hai.</p>
       </div>
 
       <div class="sheet-foot">Speed HUD PWA · v1.0 · <span id="swState">offline-ready</span></div>
@@ -303,7 +303,9 @@
         <li><b>Session</b> — app khulne ke baad ka total</li>
         <li><b>Today / Month</b> — phone me save (localStorage), app band hone par bhi rehta hai</li>
       </ul>
-      <p class="info-p">Live mode data use karta hai — jitni fast network, utna zyada data per probe. Isliye counters hamesha screen par dikhte hain.</p>
+      <p class="info-p">Speed HUD <b>khud se koi data use nahi karta</b> — app kholne par, background me jaane par, ya wapas aane par koi probe nahi chalta. Live sirf tab chalta hai jab aap <b>Start Live</b> dabayein, aur app background me jate hi turant pause ho jata hai (wapas aane par <b>Resume Live</b> dabana padta hai).</p>
+      <p class="info-p">Live chalte waqt data use hota hai — jitni fast network, utna zyada (fast Wi-Fi par 1 minute me 100+ MB tak). Isliye counters hamesha screen par dikhte hain aur <b>Pause</b> hamesha ek tap door hai.</p>
+      <p class="info-p">Speed Test bhi sirf aapke tap par chalta hai (~10–45 MB).</p>
       <button class="btn btn-ghost" type="button" data-close-sheet>Samajh gaya</button>
     </div>
   </div>
@@ -313,6 +315,6 @@
 
 <noscript><div class="noscript">Speed HUD chalane ke liye JavaScript enable karein.</div></noscript>
 
-<script src="app.js" defer></script>
+<script src="app.js?v=2" defer></script>
 </body>
 </html>

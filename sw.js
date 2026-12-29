@@ -1,11 +1,11 @@
 /* Speed HUD service worker — offline app shell only.
    Cross-origin requests (Cloudflare speed probes) always go straight to network. */
-var CACHE = "speed-hud-v2";
+var CACHE = "speed-hud-v3";
 var SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=2",
+  "./app.js?v=2",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-maskable.svg",

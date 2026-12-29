@@ -143,7 +143,7 @@
   // ------------------------------------------------------------
   // 3. Storage
   // ------------------------------------------------------------
-  var KEY_SETTINGS = "speedhud.settings.v1";
+  var KEY_SETTINGS = "speedhud.settings.v2";
   var KEY_USAGE = "speedhud.usage.v1";
   var KEY_TESTS = "speedhud.tests.v1";
   var KEY_TIP = "speedhud.tip.v1";
@@ -161,7 +161,8 @@
     }
   };
 
-  var DEFAULT_SETTINGS = { units: "mbytes", wake: true, autoLive: true };
+  // autoLive default OFF — Live sirf tab data use kare jab user khud Start dabaye
+  var DEFAULT_SETTINGS = { units: "mbytes", wake: true, autoLive: false };
   var settings = (function () {
     var saved = LS.get(KEY_SETTINGS, null) || {};
     var s = {};
@@ -244,7 +245,6 @@
     tests: Array.isArray(savedTests) ? savedTests.slice(0, 12) : [],
     wakeLock: null,
     wakePending: false,
-    resumeLiveOnVisible: false,
     net: { meta: null, online: navigator.onLine !== false },
     deferredInstall: null
   };
@@ -502,8 +502,8 @@
   // 7. Live mode — continuous alternating download / upload probes
   // ------------------------------------------------------------
   var LIVE_CFG = {
-    TARGET_DOWN_MS: 950,
-    TARGET_UP_MS: 650,
+    TARGET_DOWN_MS: 800,
+    TARGET_UP_MS: 500,
     MIN_DOWN: 128 * 1024,
     MAX_DOWN: 24e6,
     MIN_UP: 64 * 1024,
@@ -639,7 +639,7 @@
             // ---------- tiny breather ----------
             self.phase = "wait";
             if (typeof onLivePhase === "function") onLivePhase();
-            await sleep(850);
+            await sleep(1400);
           } catch (err) {
             if (!alive() || isAbort(err)) continue;
             self.phase = "error";
@@ -966,7 +966,8 @@
       if (m.colo && m.colo.iata) parts.push("→ " + (m.colo.city || m.colo.iata) + " (" + m.colo.iata + ")");
       el.connText.textContent = parts.length ? parts.join(" · ") : "Cloudflare edge se connected";
     } else {
-      el.connText.textContent = "Cloudflare edge se connected";
+      // Koi network request nahi — jab tak user Start Live / Test na dabaye
+      el.connText.textContent = "Ready · koi data use nahi ho raha";
     }
   }
 
@@ -1385,6 +1386,7 @@
   }
 
   function onLiveStarted() {
+    fetchMeta(); // ISP / edge info — sirf tab jab user ne khud Live start kiya ho
     live.lastTtfb = 0;
     live.pingMs = 0;
     live.jitterMs = 0;
@@ -1486,28 +1488,22 @@
   }
 
   function handleOnline() {
+    // Koi auto network request nahi — sirf UI update. (Meta probe tabhi jab Live/Test chale.)
     renderConnLine();
     renderStatus();
-    fetchMeta();
     if ((live.running || test.running) && settings.wake) acquireWake();
   }
 
   function handleVisibility() {
     if (document.hidden) {
       usage.save();
-      if (live.running) {
-        state.resumeLiveOnVisible = true;
-        live.stop(true);
-      }
+      // App background me jate hi Live/Test turant pause — wapas aane par khud resume NAHI hoga
+      if (live.running) live.stop(true);
       if (test.running) test.cancel("hidden");
       return;
     }
     renderStatus();
     renderConnLine();
-    if (state.resumeLiveOnVisible) {
-      state.resumeLiveOnVisible = false;
-      if (!test.running && navigator.onLine !== false) live.start();
-    }
     if ((live.running || test.running) && settings.wake) acquireWake();
     gauge.resize();
     gauge.draw();
@@ -1539,7 +1535,7 @@
   }
 
   function onTestStarted() {
-    state.resumeLiveOnVisible = false;
+    fetchMeta();
     gauge.setMode("ping");
     gauge.resetScale();
     gauge.dispBase = 0;
@@ -1649,17 +1645,14 @@
     renderStatus();
     releaseWakeIfIdle();
     toast("Speed Test poora hua ✓");
-    if (test.resumeLive && navigator.onLine !== false) {
-      test.resumeLive = false;
-      setTimeout(function () { if (!test.running && !live.running) live.start(); }, 1000);
-    }
+    // Live pehle chal raha tha to bhi khud resume nahi hoga — user "Resume Live" dabaye tabhi
+    test.resumeLive = false;
   }
 
   function onTestCancelled(reason) {
     setTestButton(false);
+    test.resumeLive = false;
     if (reason === "hidden") {
-      if (test.resumeLive) state.resumeLiveOnVisible = true;
-      test.resumeLive = false;
       testSetHero("idle", "--", unitDef().label, "Test pause ho gaya tha — dobara start karein.", 0);
       gauge.setMode("down");
       gauge.clearReadout();
@@ -1668,32 +1661,22 @@
       releaseWakeIfIdle();
       return;
     }
-    if (reason === "live") test.resumeLive = false;
     gauge.setMode("down");
     gauge.clearReadout();
     gauge.setTarget(view.downBps || 0);
     testSetHero("idle", "--", unitDef().label, "Test rok diya gaya — dobara try karein.", 0);
     renderStatus();
     releaseWakeIfIdle();
-    if (reason === "user") {
-      toast("Test rok diya gaya");
-      if (test.resumeLive && navigator.onLine !== false) {
-        test.resumeLive = false;
-        live.start();
-      }
-    }
+    if (reason === "user") toast("Test rok diya gaya");
   }
 
   function onTestError() {
     setTestButton(false);
+    test.resumeLive = false;
     testSetHero("error", "--", unitDef().label, "Test fail ho gaya — internet connection check karke dobara try karein.", 0);
     renderStatus();
     releaseWakeIfIdle();
     toast("Test fail — internet connection check karein");
-    if (test.resumeLive && navigator.onLine !== false) {
-      test.resumeLive = false;
-      live.start();
-    }
   }
 
   // ------------------------------------------------------------
@@ -2215,7 +2198,7 @@
     renderUsageStrip();
     renderConnLine();
     renderStatus();
-    fetchMeta();
+    // fetchMeta() yahan NAHI — app khulne par koi network request nahi.
     setupInstallUI();
     registerServiceWorker();
 
