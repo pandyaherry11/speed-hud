@@ -1,7 +1,7 @@
 {
   "name": "Speed HUD — Live Internet Speed",
   "short_name": "Speed HUD",
-  "description": "Live internet speed HUD — download, upload, ping aur data usage, sab ek dark screen par. iOS + Android PWA.",
+  "description": "Sirf internet speed — ek tap ka Speed Test, total data used aur share. Koi extra feature nahi, koi faltu data nahi.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

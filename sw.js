@@ -1,20 +1,14 @@
-/* Speed HUD service worker — offline app shell only.
-   Cross-origin requests (Cloudflare speed probes) always go straight to network. */
-var CACHE = "speed-hud-v3";
+/* Speed HUD service worker — offline app shell.
+   Cache-first: repeat opens par app ka code network se download nahi hota
+   (zero data for the shell). Cloudflare speed-test requests cross-origin hain,
+   isliye woh kabhi intercept nahi hote — hamesha seedha network par jate hain. */
+var CACHE = "speed-hud-v4";
 var SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=2",
-  "./app.js?v=2",
-  "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./icons/icon-maskable.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-192.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-32.png"
+  "./styles.css?v=3",
+  "./app.js?v=3",
+  "./manifest.webmanifest"
 ];
 
 self.addEventListener("install", function (event) {
@@ -47,42 +41,31 @@ self.addEventListener("fetch", function (event) {
 
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
-  // Cloudflare probes / meta: never intercepted, always live network.
+  // Speed-test / any cross-origin request: never intercepted.
   if (url.origin !== self.location.origin) return;
 
-  // App shell navigations: network first, cache fallback (works offline).
+  // Navigations: cached app shell (offline bhi chalta hai, zero network data).
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
-        .then(function (res) {
-          if (res && res.ok) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
-          }
-          return res;
-        })
-        .catch(function () {
-          return caches.match("./index.html").then(function (hit) {
-            return hit || caches.match("./");
-          });
-        })
+      caches.match("./index.html").then(function (hit) {
+        return hit || fetch(req);
+      })
     );
     return;
   }
 
-  // Other same-origin GETs (css/js/icons): network first so updates arrive
-  // immediately, cache as the offline fallback.
+  // Same-origin assets (css/js/manifest/icons): cache first.
+  // Icons sirf tab download hote hain jab browser maange (install ke waqt).
   event.respondWith(
-    fetch(req)
-      .then(function (res) {
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      })
-      .catch(function () {
-        return caches.match(req, { ignoreSearch: true });
-      })
+      });
+    })
   );
 });

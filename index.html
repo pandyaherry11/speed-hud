@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speed HUD — Live Internet Speed</title>
-<meta name="description" content="Live internet speed HUD — download, upload, ping, jitter aur data usage, sab ek dark screen par. iOS + Android PWA.">
+<meta name="description" content="Sirf internet speed — ek tap ka Speed Test, total data used aur share. Koi extra feature nahi, koi faltu data nahi.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#04070b">
 <meta name="application-name" content="Speed HUD">
@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -39,282 +39,42 @@
       <div class="status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite">
         <span class="status-dot"></span><span id="statusText">IDLE</span>
       </div>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      <button class="icon-btn" id="shareBtn" type="button" aria-label="Share Speed HUD" title="Share">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 14.5V3.8"/>
+          <path d="m7.8 7.8 4.2-4.2 4.2 4.2"/>
+          <path d="M8 10.5H6.3A1.8 1.8 0 0 0 4.5 12.3v6.4A1.8 1.8 0 0 0 6.3 20.5h11.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8H16"/>
         </svg>
       </button>
     </div>
   </header>
 
-  <div class="conn-line" id="connLine">
-    <span class="conn-dot" id="connDot"></span>
-    <span class="conn-text" id="connText">Ready · koi data use nahi ho raha</span>
-  </div>
-
   <main class="main">
-
-    <!-- ================= LIVE ================= -->
-    <section class="panel" id="panel-live" aria-label="Live speed">
-      <div class="gauge-box" id="gaugeBox">
-        <canvas id="gaugeCanvas" class="gauge-canvas" aria-hidden="true"></canvas>
-        <div class="gauge-center">
-          <div class="gauge-value" id="gaugeValue">--</div>
-          <div class="gauge-unit" id="gaugeUnit">MB/s</div>
-          <div class="gauge-label" id="gaugeLabel">DOWNLOAD ↓</div>
-        </div>
+    <div class="gauge-box" id="gaugeBox" data-mode="down">
+      <canvas id="gaugeCanvas" class="gauge-canvas" aria-hidden="true"></canvas>
+      <div class="gauge-center">
+        <div class="gauge-value" id="gaugeValue">--</div>
+        <div class="gauge-unit" id="gaugeUnit">MB/s</div>
+        <div class="gauge-label" id="gaugeLabel">DOWNLOAD ↓</div>
       </div>
+    </div>
 
-      <div class="stat-grid">
-        <div class="stat" data-accent="yellow">
-          <div class="stat-label"><i class="accent-dot"></i>Upload ↑</div>
-          <div class="stat-value"><span id="upValue">--</span><small id="upUnit">MB/s</small></div>
-          <div class="stat-bar"><i id="upBar"></i></div>
-        </div>
-        <div class="stat" data-accent="cyan">
-          <div class="stat-label"><i class="accent-dot"></i>Ping</div>
-          <div class="stat-value"><span id="pingValue">--</span><small>ms</small></div>
-          <div class="stat-sub" id="pingSub">latency</div>
-        </div>
-        <div class="stat" data-accent="violet">
-          <div class="stat-label"><i class="accent-dot"></i>Jitter</div>
-          <div class="stat-value"><span id="jitterValue">--</span><small>ms</small></div>
-          <div class="stat-sub" id="peakSub">peak --</div>
-        </div>
-      </div>
+    <p class="hint" id="hint"><span id="hintText">Speed dekhne ke liye <b>Speed Test</b> dabayein — tabhi data use hoga.</span></p>
 
-      <div class="card graph-card">
-        <div class="card-head">
-          <span class="card-title">LIVE TRAFFIC</span>
-          <span class="legend">
-            <i class="lg lg-down"></i>Down
-            <i class="lg lg-up"></i>Up
-            <span class="card-hint">last 60s</span>
-          </span>
-        </div>
-        <canvas id="graphCanvas" class="graph-canvas" aria-hidden="true"></canvas>
-      </div>
+    <button class="btn btn-primary" id="liveToggle" type="button" data-live="false" aria-pressed="false">
+      <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3"/></svg>
+      <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a1 1 0 0 0 1.53.85l10.6-6.7a1 1 0 0 0 0-1.7L9.53 4.45A1 1 0 0 0 8 5.3z"/></svg>
+      <span id="liveToggleText">Speed Test shuru karein</span>
+    </button>
 
-      <div class="card usage-strip">
-        <div class="usage-cell"><span class="usage-label">Session</span><b id="usageSession">0 KB</b></div>
-        <div class="usage-cell"><span class="usage-label">Today</span><b id="usageToday">0 KB</b></div>
-        <div class="usage-cell"><span class="usage-label">Month</span><b id="usageMonth">0 KB</b></div>
-      </div>
-      <p class="micro-note">App khud koi data use nahi karta — Start Live dabane par hi measure hota hai.
-        <button class="link-btn" type="button" data-open-info="usage">Kaise?</button>
-      </p>
-
-      <button class="btn btn-primary" id="liveToggle" type="button" data-live="false">
-        <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3"/></svg>
-        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a1 1 0 0 0 1.53.85l10.6-6.7a1 1 0 0 0 0-1.7L9.53 4.45A1 1 0 0 0 8 5.3z"/></svg>
-        <span id="liveToggleText">Start Live</span>
-      </button>
-    </section>
-
-    <!-- ================= TEST ================= -->
-    <section class="panel" id="panel-test" aria-label="Speed test" hidden>
-      <div class="card test-hero" id="testHero">
-        <div class="test-phase" id="testPhase">READY</div>
-        <div class="test-value-row"><span id="testValue">--</span><small id="testUnit">MB/s</small></div>
-        <div class="test-caption" id="testCaption">Ping, download aur upload — sab ek tap me.</div>
-        <div class="progress"><i id="testProgress"></i></div>
-        <div class="test-live-stats">
-          <div><span>Ping</span><b id="testPing">--</b></div>
-          <div><span>Download</span><b id="testDown">--</b></div>
-          <div><span>Upload</span><b id="testUp">--</b></div>
-        </div>
-      </div>
-
-      <button class="btn btn-primary" id="testStart" type="button">
-        <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a1 1 0 0 0 1.53.85l10.6-6.7a1 1 0 0 0 0-1.7L9.53 4.45A1 1 0 0 0 8 5.3z"/></svg>
-        <span id="testStartText">Speed Test shuru karein</span>
-      </button>
-      <p class="micro-note center">Test Cloudflare edge server se hota hai aur internet data use karta hai (~10–45 MB, speed ke hisaab se).</p>
-
-      <div class="card result-card" id="resultCard" hidden>
-        <div class="result-head">
-          <div>
-            <div class="result-eyebrow">LAST RESULT</div>
-            <div class="result-title" id="resultTitle">Speed Test</div>
-            <div class="result-sub" id="resultSub"></div>
-          </div>
-          <span class="verdict" id="resultVerdict">--</span>
-        </div>
-        <div class="result-grid">
-          <div class="result-cell" data-accent="green"><span>Download ↓</span><b id="resultDown">--</b></div>
-          <div class="result-cell" data-accent="yellow"><span>Upload ↑</span><b id="resultUp">--</b></div>
-          <div class="result-cell" data-accent="cyan"><span>Ping</span><b id="resultPing">--</b></div>
-          <div class="result-cell" data-accent="violet"><span>Jitter</span><b id="resultJitter">--</b></div>
-        </div>
-        <div class="result-foot" id="resultFoot"></div>
-      </div>
-
-      <div class="section-head" id="recentHead" hidden>
-        <h2>Recent tests</h2>
-        <button class="link-btn" id="clearTests" type="button">Clear</button>
-      </div>
-      <div class="recent-list" id="recentList"></div>
-    </section>
-
-    <!-- ================= DATA ================= -->
-    <section class="panel" id="panel-data" aria-label="Data usage" hidden>
-      <div class="data-summary">
-        <div class="card data-today">
-          <div class="data-eyebrow">TODAY · <span id="dataTodayLabel">--</span></div>
-          <div class="data-big" id="dataToday">0 KB</div>
-          <div class="data-split">
-            <span class="rx">↓ <b id="dataTodayRx">0 KB</b></span>
-            <span class="tx">↑ <b id="dataTodayTx">0 KB</b></span>
-          </div>
-        </div>
-        <div class="data-mini-row">
-          <div class="card data-mini">
-            <span class="data-eyebrow">THIS MONTH</span>
-            <b id="dataMonth">0 KB</b>
-            <small id="dataMonthLabel">--</small>
-          </div>
-          <div class="card data-mini">
-            <span class="data-eyebrow">THIS SESSION</span>
-            <b id="dataSession">0 KB</b>
-            <small id="dataSessionSub">↓ 0 KB · ↑ 0 KB</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">LAST 14 DAYS</span>
-          <span class="card-hint" id="daysPeak">peak --</span>
-        </div>
-        <canvas id="daysChart" class="days-canvas" aria-hidden="true"></canvas>
-        <div class="day-list" id="dayList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><span class="card-title">BY MONTH</span></div>
-        <div class="month-list" id="monthList"></div>
-      </div>
-
-      <div class="note-card">
-        <b>Yeh data kya hai?</b>
-        <p>Browser/iPhone ki poori device data usage kisi web app ko nahi milti. Yahan sirf <b>Speed HUD ke apne tests</b> me use hua data (download + upload) count hota hai — wahi data jo upar “Session / Today / Month” me dikhta hai.</p>
-      </div>
-
-      <button class="btn btn-ghost-danger" id="resetUsage" type="button">Data history reset karein</button>
-    </section>
+    <p class="micro-note">Total data used: <b id="totalData">0 B</b><br>App khud se koi data use nahi karta — sirf Speed Test dabane par hi data lagta hai (ek test max ~20 MB).</p>
   </main>
-
-  <nav class="tabbar" aria-label="Sections">
-    <button class="tab" type="button" data-tab="live" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4.4 17.4a8.6 8.6 0 1 1 15.2 0"/>
-        <path d="M12 13.4 15.7 9.2"/>
-        <circle cx="12" cy="13.6" r="1.5" fill="currentColor" stroke="none"/>
-      </svg>
-      <span>Live</span>
-    </button>
-    <button class="tab" type="button" data-tab="test">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M13 2.8 5.2 13.4h5.6l-1 7.8 8-10.9h-5.7l.9-7.5z"/>
-      </svg>
-      <span>Test</span>
-    </button>
-    <button class="tab" type="button" data-tab="data">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 19.5v-6"/><path d="M10 19.5V8.5"/><path d="M15 19.5v-8"/><path d="M20 19.5v-14"/>
-      </svg>
-      <span>Data</span>
-    </button>
-  </nav>
-</div>
-
-<!-- ================= SETTINGS SHEET ================= -->
-<div class="sheet-backdrop" id="settingsSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="settingsTitle">Settings</h2>
-      <button class="icon-btn sheet-close" type="button" data-close-sheet aria-label="Close settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-
-    <div class="sheet-body">
-      <div class="setting-group">
-        <div class="setting-label">Speed units</div>
-        <div class="segmented" id="unitSegment" role="group" aria-label="Speed units">
-          <button type="button" data-unit="mbytes" aria-pressed="true">MB/s</button>
-          <button type="button" data-unit="mbps" aria-pressed="false">Mbps</button>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">Screen on rakho</div>
-          <div class="setting-desc">Live mode me screen auto-lock na ho (Wake Lock, iOS 16.4+)</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="setWake" checked><span></span></label>
-      </div>
-
-      <div class="setting-row">
-        <div>
-          <div class="setting-label">Khulte hi Live shuru</div>
-          <div class="setting-desc">App open hote hi Live auto-start ho jaye — mobile data use karta hai</div>
-        </div>
-        <label class="switch"><input type="checkbox" id="setAutoLive"><span></span></label>
-      </div>
-
-      <div class="setting-block" id="installBlock">
-        <div class="setting-label">iPhone / iPad par install</div>
-        <ol class="install-steps">
-          <li>Safari me yeh page kholein (Chrome/Firefox me “Add to Home Screen” PWA nahi banata).</li>
-          <li>Neeche <b>Share</b> button → <b>Add to Home Screen</b> dabayein.</li>
-          <li>Home screen se <b>Speed HUD</b> kholein — full-screen app ki tarah chalega.</li>
-        </ol>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-label">Kaise measure hota hai?</div>
-        <p class="setting-desc">Speed HUD Cloudflare ke public speed endpoints se chhote probes bhejta/kheenchta hai (live mode me har ~3–4 second). Jo bytes transfer hote hain wahi “data usage” me count hote hain. Live khud se start nahi hota — aap Start Live dabate hain tabhi data use hota hai. Koi account nahi, koi tracking nahi — settings aur history sirf aapke phone me save hoti hai.</p>
-      </div>
-
-      <div class="sheet-foot">Speed HUD PWA · v1.0 · <span id="swState">offline-ready</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- ================= INFO SHEET ================= -->
-<div class="sheet-backdrop" id="infoSheet" hidden>
-  <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="infoTitle">Data kaise count hota hai?</h2>
-      <button class="icon-btn sheet-close" type="button" data-close-sheet aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="sheet-body">
-      <p class="info-p">Web app ko iPhone ki <b>device-wide data usage</b> nahi mil sakti — woh sirf native apps (jaise Mac/iOS ka SpeedHUD) padh sakte hain.</p>
-      <p class="info-p">Isliye Speed HUD sirf <b>apne speed tests</b> ka data count karta hai:</p>
-      <ul class="info-list">
-        <li><b>↓ Download</b> — probe me receive hue bytes</li>
-        <li><b>↑ Upload</b> — probe me bheje gaye bytes</li>
-        <li><b>Session</b> — app khulne ke baad ka total</li>
-        <li><b>Today / Month</b> — phone me save (localStorage), app band hone par bhi rehta hai</li>
-      </ul>
-      <p class="info-p">Speed HUD <b>khud se koi data use nahi karta</b> — app kholne par, background me jaane par, ya wapas aane par koi probe nahi chalta. Live sirf tab chalta hai jab aap <b>Start Live</b> dabayein, aur app background me jate hi turant pause ho jata hai (wapas aane par <b>Resume Live</b> dabana padta hai).</p>
-      <p class="info-p">Live chalte waqt data use hota hai — jitni fast network, utna zyada (fast Wi-Fi par 1 minute me 100+ MB tak). Isliye counters hamesha screen par dikhte hain aur <b>Pause</b> hamesha ek tap door hai.</p>
-      <p class="info-p">Speed Test bhi sirf aapke tap par chalta hai (~10–45 MB).</p>
-      <button class="btn btn-ghost" type="button" data-close-sheet>Samajh gaya</button>
-    </div>
-  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><div class="noscript">Speed HUD chalane ke liye JavaScript enable karein.</div></noscript>
 
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>
