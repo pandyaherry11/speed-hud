@@ -1,6 +1,6 @@
 /* Speed HUD service worker — offline app shell only.
    Cross-origin requests (Cloudflare speed probes) always go straight to network. */
-var CACHE = "speed-hud-v1";
+var CACHE = "speed-hud-v2";
 var SHELL = [
   "./",
   "./index.html",
@@ -70,17 +70,19 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Static same-origin assets: cache first, fill cache on miss.
+  // Other same-origin GETs (css/js/icons): network first so updates arrive
+  // immediately, cache as the offline fallback.
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
+    fetch(req)
+      .then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return res;
-      });
-    })
+      })
+      .catch(function () {
+        return caches.match(req, { ignoreSearch: true });
+      })
   );
 });
