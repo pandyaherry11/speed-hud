@@ -9,7 +9,8 @@ Sirf ek kaam: internet ki download speed. Ek dark HUD screen par bada gauge, ek 
 - **Speed Test** — ek tap par download speed test. Max ~3 second transfer, max **20 MB** data. "Test rok dein" se turant cancel.
 - **Total data used** — sirf is app ke speed tests me use hua data, phone me save rehta hai (localStorage).
 - **Share** — iOS share sheet (`navigator.share`) se current speed + app link share karein; share sheet na ho to clipboard par copy.
-- **PWA** — manifest, apple-touch-icon, service worker (offline app shell), safe-area aware, iPhone Safari me "Add to Home Screen" tip.
+- **Home Screen par add karein** — alag button (aur upar chhota tip) jo step-by-step guide sheet kholta hai. Guide aapka browser pehchanta hai: iPhone Safari (Share → Add to Home Screen), iPhone Chrome/Instagram/WhatsApp (Safari me kholein + Link copy), Android Chrome, ya Desktop. Home Screen app me khulne par ye option apne aap chhup jata hai.
+- **PWA** — manifest, apple-touch-icon, service worker (offline app shell), safe-area aware.
 
 ## Data rules
 - App kholne par / idle me **zero** network requests — na speed probe, na meta, na koi external font/CDN.
@@ -32,6 +33,7 @@ Sirf ek kaam: internet ki download speed. Ek dark HUD screen par bada gauge, ek 
 ## iPhone par install
 1. **Safari** me https://pandyaherry11.github.io/speed-hud/ kholein.
 2. Neeche **Share** (⬆️) → **Add to Home Screen** → **Add**.
+   - Option na mile to app me **Home Screen par add karein** button dabayein — poore steps + **Link copy karein** wahin mil jayenge.
 3. Home Screen se **Speed HUD** kholein — full-screen app jaisa chalega.
 
 ## Local run

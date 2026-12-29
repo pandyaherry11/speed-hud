@@ -103,6 +103,11 @@
     hintText: $("hintText"),
     liveToggle: $("liveToggle"),
     liveToggleText: $("liveToggleText"),
+    installBtn: $("installBtn"),
+    installBtnText: $("installBtnText"),
+    installSheet: $("installSheet"),
+    installClose: $("installClose"),
+    installBody: $("installBody"),
     totalData: $("totalData"),
     toast: $("toast")
   };
@@ -648,36 +653,267 @@
   }
 
   // ------------------------------------------------------------
-  // 10. iOS install tip (sirf Safari browser me, standalone me nahi)
+  // 10. Home Screen install — alag button + step-by-step guide sheet
+  //     (koi network request nahi; sab kuch device par)
   // ------------------------------------------------------------
-  function setupInstallTip() {
+  var deferredPrompt = null;
+  var sheetOpen = false;
+  var sheetHideTimer = 0;
+
+  function detectEnv() {
     var ua = navigator.userAgent || "";
     var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var standalone = navigator.standalone === true ||
-      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    if (!iOS || standalone) return;
+      !!(window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches ||
+        window.matchMedia("(display-mode: fullscreen)").matches));
+    var android = /Android/i.test(ua);
+    var inApp = /(FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|MicroMessenger|Snapchat|TikTok|musical_ly)/i.test(ua);
+    var browser = "browser";
+    if (iOS) {
+      if (inApp) browser = "app";
+      else if (/CriOS/i.test(ua)) browser = "Chrome";
+      else if (/FxiOS/i.test(ua)) browser = "Firefox";
+      else if (/EdgiOS/i.test(ua)) browser = "Edge";
+      else if (/OPiOS/i.test(ua)) browser = "Opera";
+      else if (/GSA\//i.test(ua)) browser = "Google app";
+      else if (/Safari\//.test(ua)) browser = "Safari";
+    }
+    return { ua: ua, iOS: iOS, standalone: standalone, android: android, inApp: inApp, browser: browser };
+  }
+
+  function inAppName(ua) {
+    if (/WhatsApp/i.test(ua)) return "WhatsApp";
+    if (/Instagram/i.test(ua)) return "Instagram";
+    if (/Messenger/i.test(ua)) return "Messenger";
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "Facebook";
+    if (/TikTok|musical_ly/i.test(ua)) return "TikTok";
+    if (/Snapchat/i.test(ua)) return "Snapchat";
+    if (/MicroMessenger/i.test(ua)) return "WeChat";
+    if (/Line\//i.test(ua)) return "LINE";
+    return "App";
+  }
+
+  var COPY_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15h-.2A1.8 1.8 0 0 1 3 13.2V5.8A1.8 1.8 0 0 1 4.8 4h7.4A1.8 1.8 0 0 1 14 5.8V6"/></svg>';
+
+  function stepHtml(n, html) {
+    return '<li class="sheet-step"><span class="step-num">' + n + '</span><span class="step-text">' + html + '</span></li>';
+  }
+
+  function tipHtml(html) {
+    return '<small class="sheet-tip">' + html + '</small>';
+  }
+
+  function copyBtnHtml() {
+    return '<button class="btn-copy" id="copyLinkBtn" type="button">' + COPY_ICO + '<span>Link copy karein</span></button>';
+  }
+
+  function buildGuide(env) {
+    var callout = "", intro = "", steps = [], note = "", copyWhere = "";
+
+    if (env.iOS && env.browser === "Safari") {
+      intro = "Aap Safari me hain — bas <b>3 steps</b>:";
+      steps = [
+        "Neeche beech me <b>Share</b> (⬆️) button dabayein.",
+        "Menu ko <b>neeche scroll</b> karein → <b>Add to Home Screen</b> par tap karein." +
+          tipHtml("Option na mile to <b>Edit Actions</b> → <b>Add to Home Screen</b> ke aage ➕ lagayein."),
+        "Upar right me <b>Add</b> dabayein."
+      ];
+      note = "Bas! Home Screen par <b>Speed HUD</b> ka green meter icon aa jayega.";
+      copyWhere = "bottom";
+    } else if (env.iOS) {
+      var where = env.inApp ? inAppName(env.ua) + " ke andar" : env.browser;
+      callout = "Aap abhi <b>" + where + "</b> hain — yahan Add to Home Screen option nahi milta. Pehle Safari me kholein:";
+      steps = [
+        "Neeche <b>Link copy karein</b> dabayein." +
+          (env.inApp ? tipHtml("Ya upar <b>•••</b> dabayein → <b>Open in Safari</b>.") : ""),
+        "iPhone me <b>Safari</b> kholein aur address bar me link paste karke kholein.",
+        "Phir Safari me: <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>."
+      ];
+      note = "Add karte hi Home Screen par <b>Speed HUD</b> ka icon aa jayega.";
+      copyWhere = "top";
+    } else if (env.android) {
+      if (env.inApp) {
+        callout = "Aap abhi <b>" + inAppName(env.ua) + "</b> ke andar hain — yahan install option nahi milta. Pehle Chrome me kholein:";
+        steps = [
+          "Upar <b>•••</b> dabayein → <b>Open in Chrome</b> — ya link copy karke Chrome me kholein.",
+          "Chrome me upar right me <b>⋮</b> menu dabayein.",
+          "<b>Add to Home screen</b> / <b>Install app</b> par tap karein → <b>Install</b>."
+        ];
+        copyWhere = "top";
+      } else {
+        intro = "Chrome me bas <b>2 steps</b>:";
+        steps = [
+          "Upar right me <b>⋮</b> menu dabayein.",
+          "<b>Add to Home screen</b> / <b>Install app</b> par tap karein → <b>Install</b>."
+        ];
+      }
+      note = "Home Screen par <b>Speed HUD</b> ka icon aa jayega.";
+    } else {
+      intro = "Browser me bas <b>2 steps</b>:";
+      steps = [
+        "Chrome / Edge: address bar me <b>install icon</b> dabayein, ya <b>⋮</b> menu → <b>Install Speed HUD</b>.",
+        "Safari (Mac): menu bar me <b>File</b> → <b>Add to Dock</b>."
+      ];
+      note = "Install ke baad Speed HUD apni alag window me khulega.";
+    }
+
+    var html = "";
+    if (callout) html += '<div class="sheet-callout">' + callout + '</div>';
+    if (copyWhere === "top") html += copyBtnHtml();
+    if (deferredPrompt && !env.iOS) {
+      html += '<button class="btn-copy btn-install-now" id="installNowBtn" type="button"><span>Abhi install karein</span></button>';
+    }
+    if (intro) html += '<p class="sheet-intro">' + intro + '</p>';
+    html += '<ol class="sheet-steps">' + steps.map(function (s, i) { return stepHtml(i + 1, s); }).join("") + '</ol>';
+    if (note) html += '<p class="sheet-note">' + note + '</p>';
+    if (copyWhere === "bottom") html += copyBtnHtml();
+    return html;
+  }
+
+  function openInstallSheet() {
+    if (!el.installSheet || sheetOpen) return;
+    sheetOpen = true;
+    if (sheetHideTimer) { clearTimeout(sheetHideTimer); sheetHideTimer = 0; }
+    if (el.installBody) el.installBody.innerHTML = buildGuide(detectEnv());
+    el.installSheet.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (sheetOpen) el.installSheet.classList.add("show");
+      });
+    });
+    try { el.installClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeInstallSheet() {
+    if (!sheetOpen || !el.installSheet) return;
+    sheetOpen = false;
+    el.installSheet.classList.remove("show");
+    document.documentElement.style.overflow = "";
+    if (sheetHideTimer) clearTimeout(sheetHideTimer);
+    sheetHideTimer = setTimeout(function () {
+      sheetHideTimer = 0;
+      if (!sheetOpen) el.installSheet.hidden = true;
+    }, 240);
+    try { el.installBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function updateInstallBtnLabel() {
+    if (el.installBtnText) el.installBtnText.textContent = deferredPrompt ? "App install karein" : "Home Screen par add karein";
+  }
+
+  function triggerPrompt() {
+    if (!deferredPrompt) { openInstallSheet(); return; }
+    var p = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      p.prompt();
+      if (p.userChoice && typeof p.userChoice.then === "function") {
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") toast("Install ho raha hai…");
+          updateInstallBtnLabel();
+        }, function () { updateInstallBtnLabel(); });
+      }
+      updateInstallBtnLabel();
+    } catch (e) {
+      openInstallSheet();
+    }
+  }
+
+  function onCopyLink() {
+    var env = detectEnv();
+    copyText(shareUrl()).then(function (ok) {
+      if (!ok) { toast("Copy nahi ho paya"); return; }
+      toast(env.iOS && env.browser !== "Safari"
+        ? "Link copy ho gaya ✓ — Safari me paste karein"
+        : "Link copy ho gaya ✓");
+      var b = $("copyLinkBtn");
+      if (b) {
+        b.classList.add("done");
+        var t = b.querySelector("span");
+        if (t) t.textContent = "Copy ho gaya ✓";
+      }
+    });
+  }
+
+  function onInstallBtnClick() {
+    if (deferredPrompt) triggerPrompt();
+    else openInstallSheet();
+  }
+
+  function onInstallBodyClick(e) {
+    var t = e.target;
+    if (!t || typeof t.closest !== "function") return;
+    if (t.closest("#copyLinkBtn")) { onCopyLink(); return; }
+    if (t.closest("#installNowBtn")) triggerPrompt();
+  }
+
+  function setupInstallTip(env) {
     if (LS.get(KEY_TIP, false) === true) return;
 
     var tip = document.createElement("div");
     tip.className = "install-tip";
     tip.id = "installTip";
     tip.innerHTML =
-      '<span class="install-ico" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M12 14.5V3.8"/><path d="m7.8 7.8 4.2-4.2 4.2 4.2"/>' +
-          '<path d="M8 10.5H6.3A1.8 1.8 0 0 0 4.5 12.3v6.4A1.8 1.8 0 0 0 6.3 20.5h11.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8H16"/>' +
-        '</svg>' +
-      '</span>' +
-      '<span class="install-text"><b>Home Screen par add karein:</b> neeche <b>Share</b> → <b>Add to Home Screen</b></span>' +
+      '<button class="install-open" type="button" aria-label="Home Screen par add karne ke steps dekhein">' +
+        '<span class="install-ico" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M12 14.5V3.8"/><path d="m7.8 7.8 4.2-4.2 4.2 4.2"/>' +
+            '<path d="M8 10.5H6.3A1.8 1.8 0 0 0 4.5 12.3v6.4A1.8 1.8 0 0 0 6.3 20.5h11.4a1.8 1.8 0 0 0 1.8-1.8v-6.4a1.8 1.8 0 0 0-1.8-1.8H16"/>' +
+          '</svg>' +
+        '</span>' +
+        '<span class="install-text"><b>Home Screen par add karein</b> — steps dekhein</span>' +
+      '</button>' +
       '<button class="install-x" type="button" aria-label="Install tip band karein">×</button>';
 
     var main = document.querySelector(".main");
     main.parentNode.insertBefore(tip, main);
 
+    tip.querySelector(".install-open").addEventListener("click", openInstallSheet);
     tip.querySelector(".install-x").addEventListener("click", function () {
       LS.set(KEY_TIP, true);
       tip.remove();
     });
+  }
+
+  function setupInstallUI() {
+    var env = detectEnv();
+
+    // Already Home Screen app me khula hai → install option ki zaroorat nahi
+    if (env.standalone) {
+      if (el.installBtn) el.installBtn.hidden = true;
+      return;
+    }
+
+    if (el.installBtn) {
+      el.installBtn.hidden = false;
+      el.installBtn.addEventListener("click", onInstallBtnClick);
+    }
+    if (el.installClose) el.installClose.addEventListener("click", closeInstallSheet);
+    if (el.installSheet) {
+      el.installSheet.addEventListener("click", function (e) {
+        if (e.target === el.installSheet) closeInstallSheet();
+      });
+    }
+    if (el.installBody) el.installBody.addEventListener("click", onInstallBodyClick);
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === "Escape" || e.key === "Esc") && sheetOpen) closeInstallSheet();
+    });
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallBtnLabel();
+    });
+    window.addEventListener("appinstalled", function () {
+      deferredPrompt = null;
+      if (el.installBtn) el.installBtn.hidden = true;
+      closeInstallSheet();
+      toast("Home Screen par add ho gaya ✓");
+    });
+
+    if (env.iOS) setupInstallTip(env);
   }
 
   // ------------------------------------------------------------
@@ -702,7 +938,7 @@
     gauge.renderReadout();
     render();
     renderData();
-    setupInstallTip();
+    setupInstallUI();
 
     el.liveToggle.addEventListener("click", onToggle);
     el.shareBtn.addEventListener("click", onShareClick);
