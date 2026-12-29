@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1a2b"/>
+      <stop offset="1" stop-color="#04070c"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="58%" r="52%">
+      <stop offset="0" stop-color="#30d158" stop-opacity=".28"/>
+      <stop offset=".55" stop-color="#30d158" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arcGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#30d158"/>
+      <stop offset=".55" stop-color="#b8f23c"/>
+      <stop offset="1" stop-color="#ffd60a"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#halo)"/>
+
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+  <g id="art">
+    <!-- dark gauge dial -->
+    <circle cx="256" cy="286" r="196" fill="#060b12" opacity=".55"/>
+
+    <!-- outer ticks -->
+    <g stroke="#ffffff" stroke-opacity=".26" stroke-width="6" stroke-linecap="round">
+      <line x1="256" y1="94" x2="256" y2="112"/>
+      <line x1="165.9" y1="109.9" x2="173.6" y2="125.3"/>
+      <line x1="98.3" y1="156.3" x2="113.4" y2="167"/>
+      <line x1="68" y1="236" x2="87.3" y2="240.6"/>
+      <line x1="68" y1="336" x2="87.3" y2="331.4"/>
+      <line x1="98.3" y1="415.7" x2="113.4" y2="405"/>
+      <line x1="165.9" y1="462.1" x2="173.6" y2="446.7"/>
+      <line x1="346.1" y1="462.1" x2="338.4" y2="446.7"/>
+      <line x1="413.7" y1="415.7" x2="398.6" y2="405"/>
+      <line x1="444" y1="336" x2="424.7" y2="331.4"/>
+      <line x1="444" y1="236" x2="424.7" y2="240.6"/>
+      <line x1="413.7" y1="156.3" x2="398.6" y2="167"/>
+      <line x1="346.1" y1="109.9" x2="338.4" y2="125.3"/>
+    </g>
+  </g>
+
+    <!-- gauge track -->
+    <path d="M 151.35 390.65 A 148 148 0 1 1 360.65 390.65"
+          fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="30" stroke-linecap="round"/>
+
+    <!-- active arc -->
+    <path d="M 151.35 390.65 A 148 148 0.0001 0 1 323.2 154.1"
+          fill="none" stroke="url(#arcGrad)" stroke-width="30" stroke-linecap="round" filter="url(#glow)"/>
+
+    <!-- needle -->
+    <line x1="256" y1="286" x2="318" y2="180" stroke="#ffffff" stroke-width="16" stroke-linecap="round" filter="url(#soft)"/>
+    <circle cx="256" cy="286" r="26" fill="#ffffff"/>
+    <circle cx="256" cy="286" r="11" fill="#071019"/>
+    <circle cx="256" cy="286" r="5" fill="#30d158"/>
+  </g>
+</svg>
